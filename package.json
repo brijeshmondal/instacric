@@ -1,0 +1,30 @@
+{
+  "name": "instacric",
+  "version": "1.0.0",
+  "description": "Cricket scoring app similar to Cricbuzz with Flutter frontend and Java Spring WebFlux backend",
+  "scripts": {
+    "start-backend": "./start-backend.sh",
+    "start-flutter": "./start-flutter.sh",
+    "backend": "cd backend && mvn spring-boot:run",
+    "flutter": "cd flutter_app && flutter run",
+    "build-backend": "cd backend && mvn clean package",
+    "build-flutter": "cd flutter_app && flutter build apk",
+    "test-backend": "cd backend && mvn test",
+    "test-flutter": "cd flutter_app && flutter test"
+  },
+  "keywords": [
+    "cricket",
+    "flutter",
+    "java",
+    "spring-webflux",
+    "mobile-app",
+    "real-time",
+    "scores"
+  ],
+  "author": "InstaCric Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-username/instacric.git"
+  }
+}
