@@ -1,50 +1,68 @@
-# Multi-stage build
-# Stage 1: Build the application
-FROM openjdk:17-jdk-slim AS build
-
-# Install Maven
-RUN apt-get update && \
-    apt-get install -y maven && \
-    rm -rf /var/lib/apt/lists/*
+# Build stage
+FROM golang:1.21-alpine AS builder
 
 # Set working directory
 WORKDIR /app
 
-# Copy pom.xml first for better caching
-COPY pom.xml .
+# Install git for go mod download
+RUN apk add --no-cache git ca-certificates tzdata
 
-# Download dependencies (this layer will be cached if pom.xml doesn't change)
-RUN mvn dependency:go-offline -B
+# Copy go mod files first for better layer caching
+COPY go.mod go.sum ./
 
-# Copy source code
-COPY src ./src
+# Download dependencies
+RUN go mod download
+
+# Copy all source code
+COPY . .
 
 # Build the application
-RUN mvn clean package -DskipTests
+RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build \
+    -ldflags='-w -s -extldflags "-static"' \
+    -a -installsuffix cgo \
+    -o bin/instacric-backend \
+    cmd/main.go
 
-# Stage 2: Runtime image
-FROM openjdk:17-jdk-slim
+# Final stage
+FROM alpine:latest
+
+# Install necessary packages
+RUN apk --no-cache add ca-certificates tzdata wget curl
+
+# Create non-root user
+RUN adduser -D -s /bin/sh appuser
 
 # Set working directory
 WORKDIR /app
 
-# Copy the JAR file from build stage
-COPY --from=build /app/target/instacric-backend-1.0.0.jar app.jar
+# Copy binary from builder stage
+COPY --from=builder /app/bin/instacric-backend .
 
-# Expose port 8080
-EXPOSE 8080
+# Create necessary directories with proper permissions
+RUN mkdir -p data/cache && \
+    mkdir -p credentials && \
+    chown -R appuser:appuser data/ && \
+    chown -R appuser:appuser credentials/
 
-# Set environment variables
-ENV JAVA_OPTS="-Xmx512m -Xms256m"
+# Change ownership to non-root user
+RUN chown appuser:appuser instacric-backend
 
-# Create non-root user for security
-RUN groupadd -r appuser && useradd -r -g appuser appuser
-RUN chown -R appuser:appuser /app
+# Switch to non-root user
 USER appuser
 
+# Environment variables with defaults
+ENV PORT=8080
+ENV GCS_BUCKET_NAME=""
+ENV GOOGLE_APPLICATION_CREDENTIALS=""
+ENV API_BASE_URL="https://cricbuzz-cricket.p.rapidapi.com"
+ENV API_KEY=""
+
+# Expose port
+EXPOSE 8080
+
 # Health check
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD curl -f http://localhost:8080/actuator/health || exit 1
+HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
+    CMD wget --no-verbose --tries=1 --spider http://localhost:${PORT}/health || exit 1
 
 # Run the application
-ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar app.jar"]
+CMD ["./instacric-backend"]

@@ -1,0 +1,62 @@
+# =============================================================================
+# InstaCric Backend - Go Application
+# =============================================================================
+
+# Build artifacts
+main
+*.exe
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+bin/
+dist/
+
+# Environment files
+.env*
+*.env
+
+# Credentials and secrets
+*.json
+*.key
+*.pem
+gcs-service-account.json
+credentials/
+
+# Dependencies (should be managed outside project)
+vendor/
+
+# Java/Maven artifacts (legacy - not needed for Go)
+target/
+.mvn/
+mvnw*
+pom.xml
+src/main/
+
+# Cache and runtime
+data/cache/
+tmp/
+*.tmp
+*.temp
+
+# Logs
+*.log
+logs/
+
+# Test artifacts
+test/venv/
+test/__pycache__/
+test/*.pyc
+
+# OS specific
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.iml
+
+# Docker (keep only source)
+.dockerignore
