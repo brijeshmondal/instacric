@@ -1,0 +1,74 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Start Go Backend",
+            "type": "shell",
+            "command": "go",
+            "args": ["run", "cmd/main.go"],
+            "options": {
+                "cwd": "${workspaceFolder}/backend"
+            },
+            "group": "build",
+            "isBackground": true,
+            "problemMatcher": []
+        },
+        {
+            "label": "Build Go Backend",
+            "type": "shell",
+            "command": "go",
+            "args": ["build", "-o", "main", "cmd/main.go"],
+            "options": {
+                "cwd": "${workspaceFolder}/backend"
+            },
+            "group": "build",
+            "problemMatcher": []
+        },
+        {
+            "label": "Run Flutter App",
+            "type": "shell",
+            "command": "flutter",
+            "args": ["run"],
+            "options": {
+                "cwd": "${workspaceFolder}/flutter_app"
+            },
+            "group": "build",
+            "isBackground": true,
+            "problemMatcher": []
+        },
+        {
+            "label": "Flutter Get Dependencies",
+            "type": "shell",
+            "command": "flutter",
+            "args": ["pub", "get"],
+            "options": {
+                "cwd": "${workspaceFolder}/flutter_app"
+            },
+            "group": "build",
+            "problemMatcher": []
+        },
+        {
+            "label": "Docker Build Backend",
+            "type": "shell",
+            "command": "docker",
+            "args": ["build", "-t", "instacric-backend", "."],
+            "options": {
+                "cwd": "${workspaceFolder}/backend"
+            },
+            "group": "build",
+            "problemMatcher": []
+        },
+        {
+            "label": "Docker Compose Up",
+            "type": "shell",
+            "command": "docker-compose",
+            "args": ["up", "-d"],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "group": "build",
+            "isBackground": true,
+            "problemMatcher": []
+        }
+    ]
+}

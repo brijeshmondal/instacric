@@ -106,7 +106,8 @@ node_modules/
 
 # IDEs and editors
 .idea/
-.vscode/
+# Allow VS Code workspace configuration
+# .vscode/
 *.iml
 *.ipr
 *.iws
